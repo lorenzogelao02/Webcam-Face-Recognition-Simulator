@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MobileFaceNet - Facial Recognition Control Center</title>
+    <!-- Import Modern Space-Age Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --panel-bg: rgba(22, 26, 37, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --glass-glow: rgba(52, 152, 219, 0.15);
+            
+            --accent-green: #2ecc71;
+            --accent-blue: #3498db;
+            --accent-purple: #9b59b6;
+            --accent-yellow: #f1c40f;
+            --accent-red: #e74c3c;
+            
+            --text-primary: #f5f6fa;
+            --text-secondary: #8e95a5;
+            --text-muted: #5a606e;
+            
+            --font-display: 'Outfit', sans-serif;
+            --font-sans: 'Inter', sans-serif;
+            
+            --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(52, 152, 219, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(155, 89, 182, 0.05) 0px, transparent 50%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            padding: 1.5rem;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--panel-border);
+            margin-bottom: 1.5rem;
+        }
+
+        .header-title-group h1 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #fff 30%, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .header-title-group p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .system-pill {
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid rgba(46, 204, 113, 0.25);
+            color: var(--accent-green);
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .system-pill::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 12px var(--accent-green); }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr 380px;
+            gap: 1.5rem;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 320px 1fr;
+            }
+            .right-column {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .right-column, .left-column {
+                grid-column: span 1;
+            }
+        }
+
+        /* Card panels - glassmorphism */
+        .panel-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-premium);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .panel-card:hover {
+            border-color: rgba(52, 152, 219, 0.2);
+            box-shadow: var(--shadow-premium), 0 0 15px var(--glass-glow);
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .panel-title span.badge {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            color: var(--text-secondary);
+        }
+
+        /* Left Column Controls */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-label span.value-bubble {
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        /* Dropdown Styling */
+        select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--panel-border);
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* Slider Styling */
+        .slider-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.8);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Performance Stat List */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .stat-box-val {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .stat-box-lbl {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Center Column Video Feed */
+        .center-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .video-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .video-container {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            max-height: 520px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .no-signal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            font-family: var(--font-display);
+            gap: 10px;
+        }
+
+        /* Right Column Logs & Stats */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .log-panel {
+            height: 280px;
+        }
+
+        .log-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-right: 2px;
+        }
+
+        .log-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 3px solid var(--text-muted);
+            border-radius: 0 6px 6px 0;
+            padding: 0.6rem 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .log-item.daniel { border-left-color: var(--accent-green); }
+        .log-item.francisco { border-left-color: var(--accent-purple); }
+        .log-item.lorenzo { border-left-color: var(--accent-blue); }
+        .log-item.unknown { border-left-color: var(--accent-yellow); }
+
+        .log-name {
+            font-weight: 600;
+        }
+        .log-name.daniel { color: var(--accent-green); }
+        .log-name.francisco { color: var(--accent-purple); }
+        .log-name.lorenzo { color: var(--accent-blue); }
+        .log-name.unknown { color: var(--accent-yellow); }
+
+        .log-meta {
+            display: flex;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Session Stats Bars */
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .stat-bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .stat-bar-lbl {
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-bar-lbl .count {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.5s ease-out;
+        }
+
+        .bar-fill.daniel { background: var(--accent-green); }
+        .bar-fill.francisco { background: var(--accent-purple); }
+        .bar-fill.lorenzo { background: var(--accent-blue); }
+        .bar-fill.unknown { background: var(--accent-yellow); }
+
+        .system-msg {
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            text-align: center;
+            display: none;
+        }
+        .system-msg.success {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--accent-green);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            display: block;
+        }
+        .system-msg.error {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--accent-red);
+            border: 1px solid rgba(231, 76, 60, 0.2);
+            display: block;
+        }
+
+        /* Optimizer Button & Forms */
+        .btn {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            padding: 0.7rem 1rem;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+        .btn:active {
+            transform: translateY(1px);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            color: var(--text-primary);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title-group">
+            <h1>MobileFaceNet</h1>
+            <p>High-Performance Local Webcam Inference Dashboard</p>
+        </div>
+        <div class="system-pill">CAMERA ACTIVE</div>
+    </header>
+
+    <div class="dashboard-grid">
+        
+        <!-- Left Column: Controls & Metrics -->
+        <div class="left-column">
+            <div class="panel-card">
+                <div class="panel-title">
+                    CONFIGURATION
+                    <span class="badge">Dynamic</span>
+                </div>
+                
+                <div id="statusMsg" class="system-msg"></div>
+
+                <!-- Checkpoint Selector -->
+                <div class="control-group">
+                    <label class="control-label" for="ckptSelect">Model Checkpoint</label>
+                    <select id="ckptSelect">
+                        <option value="" disabled selected>Scanning checkpoints...</option>
+                    </select>
+                </div>
+
+                <!-- ID Threshold Slider -->
+                <div class="control-group">
+                    <label class="control-label" for="idSlider">
+                        ID Match Threshold
+                        <span class="value-bubble" id="idVal">0.21</span>
+                    </label>
+                    <div class="slider-wrapper">
+                        <input type="range" id="idSlider" min="0.0" max="1.0" step="0.01" value="0.21">
+                    </div>
+                </div>
+
+                <!-- Detection Threshold Slider -->
+                <div class="control-group">
+                    <label class="control-label" for="detSlider">
+                        Face Detection Threshold
+                        <span class="value-bubble" id="detVal">0.05</span>
+                    </label>
+                    <div class="slider-wrapper">
+                        <input type="range" id="detSlider" min="0.0" max="0.5" step="0.01" value="0.05">
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Metrics -->
+            <div class="panel-card">
+                <div class="panel-title">
+                    SYSTEM PERFORMANCE
+                    <span class="badge">Realtime</span>
+                </div>
+                
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="stat-box-val" id="fpsVal">0.0</div>
+                        <div class="stat-box-lbl">Processing FPS</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-val" id="latencyVal">0</div>
+                        <div class="stat-box-lbl">Latency (ms)</div>
+                    </div>
+                </div>
+                
+                <div class="stat-grid">
+                    <div class="stat-box" style="grid-column: span 2;">
+                        <div class="stat-box-val" style="font-size: 0.95rem;" id="activeDevice">CPU (128d Embeddings)</div>
+                        <div class="stat-box-lbl">Active Inference Device</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Webcam Data Capture & Model Optimizer Card -->
+            <div class="panel-card">
+                <div class="panel-title">
+                    MODEL OPTIMIZER
+                    <span class="badge">Fine-Tuning</span>
+                </div>
+                
+                <div id="optimizerMsg" class="system-msg" style="display: none;"></div>
+                
+                <!-- Capture Section -->
+                <div class="control-group">
+                    <label class="control-label" for="captureLabel">Capture Label</label>
+                    <input type="text" id="captureLabel" value="Lorenzo" style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); padding: 0.7rem 1rem; border-radius: 8px; color: var(--text-primary); font-family: var(--font-sans); font-size: 0.9rem; outline: none; transition: border-color 0.2s;">
+                </div>
+                
+                <div class="control-group" style="display: flex; flex-direction: row; gap: 0.5rem;">
+                    <button class="btn" id="btnSingleCapture" style="flex: 1; font-size: 0.8rem; padding: 0.6rem 0.8rem;">Single Crop</button>
+                    <button class="btn btn-secondary" id="btnAutoCapture" style="flex: 1; font-size: 0.8rem; padding: 0.6rem 0.8rem;">Auto Crop (50)</button>
+                </div>
+                
+                <div class="control-label" style="margin-top: -0.25rem;">
+                    <span>Captured raw crops:</span>
+                    <span class="value-bubble" id="capturedCount">0</span>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 0.25rem 0;">
+                
+                <!-- Training Section -->
+                <button class="btn" id="btnTrainModel" style="width: 100%; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));">
+                    Optimize Model
+                </button>
+                
+                <!-- Training Progress -->
+                <div class="control-group" id="trainingProgressGroup" style="display: none;">
+                    <label class="control-label">
+                        Optimization Progress
+                        <span class="value-bubble" id="trainingProgressPercent">0%</span>
+                    </label>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="trainingProgressBar" style="background: linear-gradient(90deg, var(--accent-blue), var(--accent-green)); width: 0%;"></div>
+                    </div>
+                </div>
+                
+                <!-- Training Logs Terminal -->
+                <div class="control-group">
+                    <label class="control-label">Optimizer Terminal Output</label>
+                    <div id="trainingLogsTerminal" style="background: #05070b; border: 1px solid var(--panel-border); border-radius: 8px; padding: 0.75rem; height: 140px; overflow-y: auto; font-family: monospace; font-size: 0.75rem; color: #a2b5cd; white-space: pre-wrap; word-break: break-all;">Awaiting training trigger...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Column: Video Stream Feed -->
+        <div class="center-column">
+            <div class="panel-card video-panel">
+                <div class="panel-title">
+                    LIVE VIDEO STREAM
+                    <span class="badge">Webcam 0</span>
+                </div>
+                <div class="video-container">
+                    <img id="videoStream" src="/video_feed" alt="Establishing Camera Connection...">
+                    <div id="noSignal" class="no-signal" style="display: none;">
+                        <span>Webcam disconnected or locked</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Logs & Activity Stats -->
+        <div class="right-column">
+            <!-- Event Logs Card -->
+            <div class="panel-card log-panel">
+                <div class="panel-title">
+                    RECOGNITION LOGS
+                    <span class="badge">Session History</span>
+                </div>
+                <div class="log-list" id="logList">
+                    <div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 3rem;">
+                        Awaiting face detections...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Stats Card -->
+            <div class="panel-card">
+                <div class="panel-title">
+                    SESSION STATISTICS
+                    <span class="badge">Detections</span>
+                </div>
+                
+                <div class="stats-list">
+                    <!-- Daniel Bar -->
+                    <div class="stat-bar-group">
+                        <div class="stat-bar-lbl">
+                            <span style="color: var(--accent-green); font-weight: 600;">Daniel</span>
+                            <span class="count" id="count-Daniel">0</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill daniel" id="bar-Daniel"></div>
+                        </div>
+                    </div>
+
+                    <!-- Francisco Bar -->
+                    <div class="stat-bar-group">
+                        <div class="stat-bar-lbl">
+                            <span style="color: var(--accent-purple); font-weight: 600;">Francisco</span>
+                            <span class="count" id="count-Francisco">0</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill francisco" id="bar-Francisco"></div>
+                        </div>
+                    </div>
+
+                    <!-- Lorenzo Bar -->
+                    <div class="stat-bar-group">
+                        <div class="stat-bar-lbl">
+                            <span style="color: var(--accent-blue); font-weight: 600;">Lorenzo</span>
+                            <span class="count" id="count-Lorenzo">0</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill lorenzo" id="bar-Lorenzo"></div>
+                        </div>
+                    </div>
+
+                    <!-- Unknown Bar -->
+                    <div class="stat-bar-group">
+                        <div class="stat-bar-lbl">
+                            <span style="color: var(--accent-yellow); font-weight: 600;">Unknown Face</span>
+                            <span class="count" id="count-Unknown">0</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill unknown" id="bar-Unknown"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripting for UI Updates and API calls -->
+    <script>
+        const idSlider = document.getElementById('idSlider');
+        const detSlider = document.getElementById('detSlider');
+        const idVal = document.getElementById('idVal');
+        const detVal = document.getElementById('detVal');
+        const ckptSelect = document.getElementById('ckptSelect');
+        const statusMsg = document.getElementById('statusMsg');
+        const fpsVal = document.getElementById('fpsVal');
+        const latencyVal = document.getElementById('latencyVal');
+        const logList = document.getElementById('logList');
+        
+        let loadedLogs = [];
+
+        // Helper to show system message
+        function showMessage(msg, isError = false) {
+            statusMsg.textContent = msg;
+            statusMsg.className = `system-msg ${isError ? 'error' : 'success'}`;
+            setTimeout(() => {
+                statusMsg.style.display = 'none';
+            }, 4000);
+        }
+
+        // Fetch initial config
+        async function fetchConfig() {
+            try {
+                const response = await fetch('/get_config');
+                const config = await response.json();
+                
+                // Set thresholds
+                idSlider.value = config.id_threshold;
+                idVal.textContent = config.id_threshold.toFixed(2);
+                detSlider.value = config.det_threshold;
+                detVal.textContent = config.det_threshold.toFixed(2);
+                
+                // Populate checkpoints list
+                ckptSelect.innerHTML = '';
+                config.checkpoints.forEach(ckpt => {
+                    const option = document.createElement('option');
+                    option.value = ckpt;
+                    option.textContent = ckpt;
+                    if (ckpt === config.current_checkpoint) {
+                        option.selected = true;
+                    }
+                    ckptSelect.appendChild(option);
+                });
+                
+                if (config.checkpoints.length === 0) {
+                    const option = document.createElement('option');
+                    option.value = "";
+                    option.textContent = "No checkpoints found";
+                    option.disabled = true;
+                    ckptSelect.appendChild(option);
+                }
+            } catch (err) {
+                console.error("Error fetching config:", err);
+                showMessage("Failed to load initial configuration from backend", true);
+            }
+        }
+
+        // Send configuration updates to backend
+        async function updateConfig(payload) {
+            try {
+                const response = await fetch('/update_config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+                if (res.status === 'success') {
+                    if (payload.checkpoint) {
+                        showMessage(`Checkpoint loaded: ${payload.checkpoint}`);
+                    }
+                } else {
+                    showMessage(res.message || "Failed to update configuration", true);
+                }
+            } catch (err) {
+                console.error("Error updating config:", err);
+                showMessage("Communication error with backend server", true);
+            }
+        }
+
+        // Event listener for ID threshold slider
+        idSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            idVal.textContent = val.toFixed(2);
+        });
+        idSlider.addEventListener('change', (e) => {
+            const val = parseFloat(e.target.value);
+            updateConfig({ id_threshold: val });
+        });
+
+        // Event listener for detection threshold slider
+        detSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            detVal.textContent = val.toFixed(2);
+        });
+        detSlider.addEventListener('change', (e) => {
+            const val = parseFloat(e.target.value);
+            updateConfig({ det_threshold: val });
+        });
+
+        // Event listener for Checkpoint select dropdown
+        ckptSelect.addEventListener('change', (e) => {
+            const ckpt = e.target.value;
+            updateConfig({ checkpoint: ckpt });
+        });
+
+        // Fetch live stats periodically
+        async function fetchStats() {
+            try {
+                const response = await fetch('/get_stats');
+                const data = await response.json();
+                
+                // Update FPS & Latency
+                fpsVal.textContent = data.fps.toFixed(1);
+                latencyVal.textContent = Math.round(data.latency);
+                
+                // Update recognition stats bars
+                const stats = data.stats;
+                let maxCount = 0;
+                Object.values(stats).forEach(val => {
+                    if (val > maxCount) maxCount = val;
+                });
+                
+                // Set counts & fill widths
+                Object.keys(stats).forEach(person => {
+                    const countEl = document.getElementById(`count-${person}`);
+                    const barEl = document.getElementById(`bar-${person}`);
+                    
+                    if (countEl && barEl) {
+                        countEl.textContent = stats[person];
+                        const pct = maxCount > 0 ? (stats[person] / maxCount) * 100 : 0;
+                        barEl.style.width = `${pct}%`;
+                    }
+                });
+
+                // Update Event Logs list if changed
+                if (data.logs.length > 0) {
+                    // Check if new log arrived
+                    const newLogs = data.logs.filter(log => {
+                        return !loadedLogs.some(existing => 
+                            existing.timestamp === log.timestamp && 
+                            existing.name === log.name && 
+                            existing.confidence === log.confidence
+                        );
+                    });
+
+                    if (newLogs.length > 0 || loadedLogs.length === 0) {
+                        logList.innerHTML = '';
+                        
+                        data.logs.slice().reverse().forEach(log => {
+                            const nameLower = log.name.toLowerCase().replace(" face", "");
+                            const item = document.createElement('div');
+                            item.className = `log-item ${nameLower}`;
+                            
+                            item.innerHTML = `
+                                <div class="log-name ${nameLower}">${log.name}</div>
+                                <div class="log-meta">
+                                    <span style="font-weight: 500;">${log.confidence}</span>
+                                    <span>${log.timestamp}</span>
+                                </div>
+                            `;
+                            logList.appendChild(item);
+                        });
+                        
+                        loadedLogs = data.logs;
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching stats:", err);
+            }
+        }
+
+        // Model Optimizer UI Elements
+        const captureLabel = document.getElementById('captureLabel');
+        const btnSingleCapture = document.getElementById('btnSingleCapture');
+        const btnAutoCapture = document.getElementById('btnAutoCapture');
+        const capturedCount = document.getElementById('capturedCount');
+        const btnTrainModel = document.getElementById('btnTrainModel');
+        const trainingProgressGroup = document.getElementById('trainingProgressGroup');
+        const trainingProgressPercent = document.getElementById('trainingProgressPercent');
+        const trainingProgressBar = document.getElementById('trainingProgressBar');
+        const trainingLogsTerminal = document.getElementById('trainingLogsTerminal');
+        const optimizerMsg = document.getElementById('optimizerMsg');
+
+        let trainingPollInterval = null;
+
+        function showOptimizerMessage(msg, isError = false) {
+            optimizerMsg.textContent = msg;
+            optimizerMsg.className = `system-msg ${isError ? 'error' : 'success'}`;
+            optimizerMsg.style.display = 'block';
+            setTimeout(() => {
+                optimizerMsg.style.display = 'none';
+            }, 5000);
+        }
+
+        async function updateCapturedCount() {
+            const label = captureLabel.value || 'Lorenzo';
+            try {
+                const response = await fetch(`/get_dataset_info?label=${encodeURIComponent(label)}`);
+                const data = await response.json();
+                capturedCount.textContent = data.count;
+            } catch (err) {
+                console.error("Error fetching dataset count:", err);
+            }
+        }
+
+        captureLabel.addEventListener('input', updateCapturedCount);
+
+        // Single Image Crop capture
+        btnSingleCapture.addEventListener('click', async () => {
+            const label = captureLabel.value || 'Lorenzo';
+            btnSingleCapture.disabled = true;
+            try {
+                const response = await fetch('/capture_frame', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ label: label })
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showOptimizerMessage("Aligned face crop captured!");
+                    updateCapturedCount();
+                } else {
+                    showOptimizerMessage(data.message || "Failed to capture crop.", true);
+                }
+            } catch (err) {
+                showOptimizerMessage("Error communicating with capture backend.", true);
+            } finally {
+                btnSingleCapture.disabled = false;
+            }
+        });
+
+        // Auto Image Crop capture sequence
+        btnAutoCapture.addEventListener('click', async () => {
+            const label = captureLabel.value || 'Lorenzo';
+            btnAutoCapture.disabled = true;
+            btnSingleCapture.disabled = true;
+            
+            let count = 0;
+            const targetCount = 50;
+            
+            showOptimizerMessage(`Capturing auto-sequence (${targetCount} crops). Move your head slowly!`);
+            
+            const interval = setInterval(async () => {
+                if (count >= targetCount) {
+                    clearInterval(interval);
+                    showOptimizerMessage(`Completed auto-sequence capture!`);
+                    btnAutoCapture.disabled = false;
+                    btnSingleCapture.disabled = false;
+                    btnAutoCapture.textContent = `Auto Crop (${targetCount})`;
+                    updateCapturedCount();
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/capture_frame', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ label: label })
+                    });
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        count++;
+                        btnAutoCapture.textContent = `Crop (${count}/${targetCount})`;
+                        updateCapturedCount();
+                    }
+                } catch (err) {
+                    console.error("Sequence capture error:", err);
+                }
+            }, 250);
+        });
+
+        // Trigger Model Optimizer training run
+        btnTrainModel.addEventListener('click', async () => {
+            btnTrainModel.disabled = true;
+            trainingLogsTerminal.textContent = "Launching optimization pipeline...\n";
+            trainingProgressGroup.style.display = 'block';
+            trainingProgressBar.style.width = '0%';
+            trainingProgressPercent.textContent = '0%';
+            
+            try {
+                const response = await fetch('/start_training', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showOptimizerMessage("Training spawned in background. Processing...");
+                    trainingPollInterval = setInterval(pollTrainingStatus, 1000);
+                } else {
+                    showOptimizerMessage(data.message || "Failed to start optimizer.", true);
+                    btnTrainModel.disabled = false;
+                }
+            } catch (err) {
+                showOptimizerMessage("Error starting optimization pipeline.", true);
+                btnTrainModel.disabled = false;
+            }
+        });
+
+        async function pollTrainingStatus() {
+            try {
+                const response = await fetch('/get_training_status');
+                const data = await response.json();
+                
+                if (data.logs) {
+                    trainingLogsTerminal.textContent = data.logs;
+                    trainingLogsTerminal.scrollTop = trainingLogsTerminal.scrollHeight;
+                    
+                    // Parse log output for training progress percentage
+                    const lines = data.logs.split('\n');
+                    let lastEpoch = 0;
+                    let totalEpochs = 10; // Default fallback
+                    
+                    lines.forEach(line => {
+                        const match = line.match(/Epoch\s+(\d+)\/(\d+)/i);
+                        if (match) {
+                            lastEpoch = parseInt(match[1]);
+                            totalEpochs = parseInt(match[2]);
+                        }
+                    });
+                    
+                    if (lastEpoch > 0) {
+                        const pct = Math.round((lastEpoch / totalEpochs) * 100);
+                        trainingProgressBar.style.width = `${pct}%`;
+                        trainingProgressPercent.textContent = `${pct}%`;
+                    }
+                }
+                
+                if (data.status === 'finished') {
+                    clearInterval(trainingPollInterval);
+                    btnTrainModel.disabled = false;
+                    
+                    if (data.exit_code === 0) {
+                        showOptimizerMessage("Optimization complete! Checkpoint best/050_finetuned.ckpt is now active.");
+                        
+                        // Switch active model to the new checkpoint
+                        await updateConfig({ checkpoint: "best/050_finetuned.ckpt" });
+                        
+                        // Reload configs to refresh selection dropdown list
+                        await fetchConfig();
+                    } else {
+                        showOptimizerMessage(`Optimization process failed with exit code ${data.exit_code}.`, true);
+                    }
+                }
+            } catch (err) {
+                console.error("Error polling training status:", err);
+            }
+        }
+
+        // Initialize and start polling
+        window.addEventListener('load', () => {
+            fetchConfig();
+            updateCapturedCount();
+            setInterval(fetchStats, 500);
+        });
+
+        // Error detection for webcam feed loading
+        const imgFeed = document.getElementById('videoStream');
+        const noSignal = document.getElementById('noSignal');
+        imgFeed.onerror = function() {
+            imgFeed.style.display = 'none';
+            noSignal.style.display = 'flex';
+        };
+    </script>
+</body>
+</html>

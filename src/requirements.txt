@@ -1,0 +1,15 @@
+# Core Machine Learning
+torch
+torchvision
+scipy==1.2.1
+numpy
+
+# Image Processing
+opencv-python
+Pillow
+imageio
+
+# Utilities
+tqdm
+matplotlib
+flask

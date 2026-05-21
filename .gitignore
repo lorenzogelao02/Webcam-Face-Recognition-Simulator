@@ -1,0 +1,21 @@
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local datasets (located in src/)
+src/dataset/
+src/dataset_raw/
+
+# Logs
+src/retrain.log
+*.log
+
+# Fine-tuned checkpoints (keep base weights but ignore local training runs)
+src/model/best/*_finetuned.ckpt
+src/model/best/050_finetuned.ckpt
+
+# OS files
+.DS_Store
+Thumbs.db
